@@ -13,8 +13,8 @@ import zlib
 W, H = 1024, 1024
 
 # ---------------------------------------------------------------- palette
-PAPER = (247, 241, 227)
-PAPER2 = (242, 233, 214)
+PAPER = (246, 238, 218)
+PAPER2 = (241, 230, 206)
 INK = (22, 22, 22)
 NAVY = (22, 35, 63)
 NAVY2 = (31, 52, 92)
@@ -497,33 +497,65 @@ def art_smoke(cx, cy, s, color=SMOKE):
 
 
 def art_hormuz(x, y, w, h):
-    art_sky(x, y, w, h, (232, 190, 150), (250, 220, 180))
-    fill_rect(x, y + h * 3 // 5, w, h * 2 // 5, SEA)
-    fill_rect(x, y + h * 3 // 5, w, 3, SEA_D)
+    # sunset bands + sun
+    fill_rect(x, y, w, h // 3, (247, 182, 104))
+    fill_rect(x, y + h // 3, w, h // 3, (250, 208, 148))
+    fill_rect(x, y + 2 * h // 3, w, h - 2 * h // 3, (252, 230, 184))
+    circle(x + w - 46, y + 34, 13, (255, 240, 182))
+    circle(x + w - 46, y + 34, 9, (255, 248, 214))
+    draw_text(x + 36, y + 8, "IRAN", 1, (90, 60, 30))
+    draw_text(x + w - 40, y + 8, "OMAN", 1, (90, 60, 30))
+    sea = y + h * 3 // 5
+    fill_rect(x, sea, w, h * 2 // 5, SEA)
+    fill_rect(x, sea, w, 3, SEA_D)
+    # wave dashes
+    for wy in (sea + 12, sea + 26, sea + 40):
+        for wx in range(x + 8, x + w - 20, 34):
+            fill_rect(wx, wy, 22, 2, (255, 255, 255))
     art_ship(x + 12, y + h // 2 - 6, w // 2 - 20, 46, (30, 34, 42))
     art_containers(x + 16, y + h // 2 - 34, w // 2 - 28, 28)
+    fill_rect(x + w // 2 - 40, y + h // 2 - 44, 12, 10, (240, 240, 236))
+    fill_rect(x + w // 2 - 38, y + h // 2 - 42, 8, 3, NAVY)
+    fill_rect(x + w // 2 - 26, y + h // 2 - 40, 5, 6, (180, 60, 40))
     art_ship(x + w // 2 + 8, y + h // 2 + 8, w // 2 - 20, 46, (44, 44, 50))
     art_containers(x + w // 2 + 12, y + h // 2 - 20, w // 2 - 28, 28)
-    # explosion between the tankers
-    art_flame(x + w // 2, y + h // 2 - 6, 3)
-    art_smoke(x + w // 2 - 30, y + h // 2 - 46, 1)
-    art_smoke(x + w // 2 + 34, y + h // 2 - 52, 1)
+    fill_rect(x + w - 42, y + h // 2 - 30, 12, 10, (240, 240, 236))
+    fill_rect(x + w - 40, y + h // 2 - 28, 8, 3, NAVY)
+    # fire cluster between the tankers: three overlapping tongues
+    fx, fy = x + w // 2, y + h // 2 + 2
+    for dx, dy in [(-16, 4), (0, 0), (16, 4)]:
+        art_flame(fx + dx, fy + dy, 2)
+    # flat smoke puffs above the fire
+    for px, py in [(fx - 44, y + 22), (fx + 44, y + 18)]:
+        circle(px, py, 5, (150, 150, 148))
+        circle(px + 7, py - 4, 4, (150, 150, 148))
+        circle(px - 7, py - 4, 4, (150, 150, 148))
     # naval mine, lower left
     circle(x + 34, y + h - 26, 9, (20, 20, 22))
     for dx, dy in [(-9, 0), (9, 0), (0, -9), (0, 9), (-6, -6), (6, -6), (-6, 6), (6, 6)]:
         line(x + 34, y + h - 26, x + 34 + dx, y + h - 26 + dy, (20, 20, 22), 2)
+    draw_text(x + 46, y + h - 29, "NAVAL MINE", 1, WHITE)
     draw_text(x + w - 92, y + h - 18, "2 TANKERS HIT", 1, WHITE)
 
 
 def art_tariffs(x, y, w, h):
     art_sky(x, y, w, h, SKY, (214, 232, 240))
-    fill_rect(x, y + h * 2 // 3, w, h // 3, SEA)
+    draw_text(x + 30, y + 2, "14 ECONOMIES", 1, NAVY)
+    sea = y + h * 2 // 3
+    fill_rect(x, sea, w, h // 3, SEA)
+    for wy in (sea + 10, sea + 22):
+        for wx in range(x + 8, x + w - 20, 34):
+            fill_rect(wx, wy, 22, 2, (255, 255, 255))
     art_ship(x + 10, y + h // 2, w - 20, 50, (30, 34, 42))
     art_containers(x + 16, y + h // 2 - 44, w - 32, 40)
-    fill_rect(x + 18, y + h // 2 - 58, 26, 14, (29, 78, 137))
-    draw_text(x + 21, y + h // 2 - 56, "EU", 1, WHITE)
-    fill_rect(x + 48, y + h // 2 - 58, 34, 14, (198, 40, 40))
-    draw_text(x + 51, y + h // 2 - 56, "CHINA", 1, WHITE)
+    # labelled rate boxes on the top row
+    rates = [("CHINA 20%", 58, (198, 40, 40)), ("INDIA 25%", 58, (222, 110, 30)),
+             ("EU 15%", 40, (29, 78, 137)), ("VIETNAM 35%", 66, (0, 131, 143))]
+    bx = x + 12
+    for label, bw, bg in rates:
+        fill_rect(bx, y + h // 2 - 58, bw, 14, bg)
+        draw_text(bx + 3, y + h // 2 - 56, label, 1, WHITE)
+        bx += bw + 4
     circle(x + w - 44, y + 34, 26, RED)
     ring(x + w - 44, y + 34, 26, WHITE, 2)
     draw_text(x + w - 62, y + 24, "UP TO", 1, WHITE)
@@ -533,8 +565,13 @@ def art_tariffs(x, y, w, h):
 def art_space(x, y, w, h):
     fill_rect(x, y, w, h, (10, 16, 34))
     for sx, sy in [(20, 14), (70, 30), (140, 10), (210, 26), (260, 12),
-                   (40, 60), (120, 48), (190, 62), (290, 44), (100, 80)]:
+                   (40, 60), (120, 48), (190, 62), (290, 44), (100, 80),
+                   (8, 90), (250, 74), (300, 20), (160, 84), (60, 100),
+                   (230, 92), (30, 120), (280, 108)]:
         circle(x + sx % w, y + sy % (h // 2), 1, WHITE)
+    # red label bar
+    fill_rect(x, y, w, 16, RED)
+    draw_text_c(x, y + 5, w, "FIRST FOREIGN CREW ON TIANGONG", 1, WHITE)
     # Earth horizon arc, kept inside the art rect
     poly([(x, y + h - 28), (x + w // 4, y + h - 40), (x + w // 2, y + h - 44),
           (x + w * 3 // 4, y + h - 40), (x + w, y + h - 28), (x + w, y + h),
@@ -549,6 +586,9 @@ def art_space(x, y, w, h):
     fill_rect(x + w // 2 - 14, y + 52, 28, 12, WHITE)
     fill_rect(x + w // 2 - 78, y + 46, 60, 22, (40, 90, 180))
     fill_rect(x + w // 2 + 18, y + 46, 60, 22, (40, 90, 180))
+    for px in list(range(x + w // 2 - 78, x + w // 2 - 18, 12)) + \
+            list(range(x + w // 2 + 18, x + w // 2 + 78, 12)):
+        line(px, y + 46, px, y + 68, (20, 50, 120), 1)
     line(x + w // 2 - 78, y + 57, x + w // 2 + 78, y + 57, (20, 50, 120), 2)
     fill_rect(x + w // 2 - 46, y + 70, 12, 20, WHITE)
     fill_rect(x + w // 2 + 34, y + 70, 12, 20, WHITE)
@@ -556,23 +596,33 @@ def art_space(x, y, w, h):
     fill_rect(x + w // 2 - 60, y + 96, 26, 12, (220, 220, 220))
     triangle(x + w // 2 - 60, y + 96, x + w // 2 - 60, y + 108,
              x + w // 2 - 72, y + 102, (200, 200, 200))
+    # clouds on the Earth horizon
+    fill_rect(x + w // 4, y + h - 26, 34, 3, (255, 255, 255))
+    fill_rect(x + w * 3 // 4 - 20, y + h - 22, 28, 3, (255, 255, 255))
     # flags
     fill_rect(x + 12, y + h - 26, 30, 16, (20, 90, 50))
     circle(x + 26, y + h - 18, 5, WHITE)
     fill_rect(x + 46, y + h - 26, 30, 16, (198, 40, 40))
     circle(x + 54, y + h - 21, 2, (245, 210, 60))
-    draw_text(x + 84, y + h - 22, "SHENZHOU-24  -  TIANGONG", 1, WHITE)
+    draw_text(x + 84, y + h - 22, "SHENZHOU-24 DOCKS 03:56 UTC", 1, WHITE)
 
 
 def art_chip(x, y, w, h):
     fill_rect(x, y, w, h, DARK)
+    for gx in range(x + 14, x + w - 10, 20):
+        line(gx, y + 4, gx, y + h - 14, (52, 56, 70), 1)
     line(x + 8, y + 10, x + w // 3, y + 16, RED, 2)
     line(x + w // 3, y + 16, x + w * 2 // 3, y + 26, RED, 2)
     line(x + w * 2 // 3, y + 26, x + w - 10, y + h - 6, RED, 2)
     fill_rect(x + w - 52, y + 6, 40, 22, (40, 44, 58))
     rect(x + w - 52, y + 6, 40, 22, (120, 130, 150), 1)
     draw_text(x + w - 46, y + 12, "AI", 1, (255, 120, 100))
+    # label box over the chart line so the figure stays readable
+    fill_rect(x + w - 92, y + 26, 84, 13, (40, 44, 58))
+    rect(x + w - 92, y + 26, 84, 13, (120, 130, 150), 1)
+    draw_text(x + w - 88, y + 28, "HYNIX -11.1%", 1, (255, 120, 100))
     draw_text(x + 8, y + h - 12, "KOSPI -6.2%", 1, (255, 120, 100))
+    draw_text(x + 80, y + h - 12, "4,697.51", 1, WHITE)
 
 
 def art_refinery(x, y, w, h):
@@ -583,6 +633,11 @@ def art_refinery(x, y, w, h):
         fill_rect(x + tx + 5, y + h // 3 - 8, 6, 10, (60, 58, 62))
     circle(x + w - 40, y + 16, 12, (255, 240, 180))
     art_flame(x + 30, y + h // 3 + 4, 1)
+    # white storage tanks on the ground
+    fill_rect(x + 128, y + h // 3 + 8, 20, 12, (230, 230, 224))
+    fill_rect(x + 152, y + h // 3 + 8, 20, 12, (220, 220, 214))
+    fill_rect(x + 128, y + h // 3 + 6, 20, 3, (250, 250, 244))
+    fill_rect(x + 152, y + h // 3 + 6, 20, 3, (250, 250, 244))
     draw_text(x + w - 86, y + h - 12, "RAS TANURA", 1, WHITE)
 
 
@@ -595,6 +650,7 @@ def art_refire(x, y, w, h):
     art_flame(x + 120, y + h // 2 + 4, 1)
     art_smoke(x + 80, y + 8, 1, (60, 60, 64))
     art_smoke(x + 150, y + 4, 1, (60, 60, 64))
+    draw_text(x + 8, y + h - 12, "SYZRAN - KUIBYSHEV", 1, WHITE)
 
 
 def art_court(x, y, w, h):
@@ -627,12 +683,16 @@ def art_cairo(x, y, w, h):
     circle(x + w - 58, y + h - 18, 5, INK)
     circle(x + w - 22, y + h - 18, 5, INK)
     art_flame(x + w - 44, y + h - 20, 1)
+    fill_rect(x + w - 64, y + 6, 56, 12, RED)
+    draw_text(x + w - 58, y + 8, "31 DEAD", 1, WHITE)
 
 
 def art_mine(x, y, w, h):
     art_sky(x, y, w, h, (200, 190, 160), (220, 210, 180))
     poly([(x + 20, y + 8), (x + w - 20, y + 8), (x + w - 40, y + h - 4),
           (x + 40, y + h - 4)], (120, 92, 60))
+    line(x + 52, y + 8, x + 66, y + h - 6, (90, 70, 45), 2)
+    line(x + w - 52, y + 8, x + w - 66, y + h - 6, (90, 70, 45), 2)
     fill_rect(x + 40, y + h - 16, w - 80, 12, (64, 116, 158))
     circle(x + w // 2, y + 12, 8, (245, 200, 40))
     fill_rect(x + w // 2 - 8, y + 18, 16, 3, (245, 200, 40))
@@ -647,6 +707,11 @@ def art_energy(x, y, w, h):
     poly([(x + w - 40, y + 4), (x + w - 52, y + 18), (x + w - 38, y + 18),
           (x + w - 50, y + h - 6), (x + w - 30, y + 12), (x + w - 44, y + 12)],
          (245, 200, 40))
+    # gauge dial
+    circle(x + w - 42, y + 16, 11, (255, 253, 246))
+    ring(x + w - 42, y + 16, 11, INK, 1)
+    line(x + w - 42, y + 16, x + w - 35, y + 9, RED, 2)
+    circle(x + w - 42, y + 16, 2, INK)
     draw_text(x + w - 70, y + h - 12, "2,166", 1, INK)
 
 
@@ -660,6 +725,11 @@ def art_drone(x, y, w, h):
     ring(x + w - 34, y + h - 14, 9, RED, 2)
     line(x + w - 40, y + h - 20, x + w - 28, y + h - 8, RED, 2)
     line(x + w - 28, y + h - 20, x + w - 40, y + h - 8, RED, 2)
+    # ground silhouettes
+    fill_rect(x + 8, y + h - 8, 60, 4, (60, 60, 64))
+    fill_rect(x + 76, y + h - 12, 14, 8, (60, 60, 64))
+    fill_rect(x + 96, y + h - 10, 10, 6, (60, 60, 64))
+    draw_text(x + 8, y + h - 22, "19 KILLED", 1, (30, 30, 34))
 
 
 def art_gaza(x, y, w, h):
@@ -670,6 +740,8 @@ def art_gaza(x, y, w, h):
     fill_rect(x + 100, y + 14, 40, h - 18, (140, 130, 115))
     art_smoke(x + 120, y + 6, 1)
     art_smoke(x + 40, y + 4, 1)
+    fill_rect(x + 8, y + h - 14, 62, 10, (40, 40, 44))
+    draw_text(x + 10, y + h - 12, "SHATI CAMP", 1, WHITE)
 
 
 def art_rescue(x, y, w, h):
@@ -677,6 +749,7 @@ def art_rescue(x, y, w, h):
     fill_rect(x + 12, y + 10, w - 24, h - 16, (46, 125, 50))
     fill_rect(x + 20, y + 16, w - 40, 10, WHITE)
     draw_text(x + 24, y + 18, "EXITO", 1, (46, 125, 50))
+    draw_text(x + 8, y + 2, "ALL FREED", 1, (46, 125, 50))
     circle(x + w - 34, y + h - 16, 11, GREEN)
     ring(x + w - 34, y + h - 16, 11, WHITE, 2)
     line(x + w - 40, y + h - 16, x + w - 36, y + h - 11, WHITE, 2)
@@ -690,6 +763,8 @@ def art_spain(x, y, w, h):
     fill_rect(x + w // 2 - 34, y + h - 14, 68, 8, (245, 200, 40))
     fill_rect(x + w // 2 - 12, y + 4, 24, 8, WHITE)
     rect(x + w // 2 - 12, y + 4, 24, 8, INK, 1)
+    fill_rect(x + 8, y + 6, 20, 12, RED)
+    fill_rect(x + 8, y + 10, 20, 4, (245, 200, 40))
     draw_text(x + 10, y + h - 12, "VOTE", 1, INK)
 
 
@@ -719,7 +794,7 @@ def num_badge(x, y, n, color=NAVY):
 def hero_card(x, y, w, h, hero):
     fill_rect(x, y, w, h, (255, 253, 246))
     rect(x, y, w, h, CREAM_LINE, 1)
-    ax, ay, aw, ah = x + 1, y + 1, w - 2, 148
+    ax, ay, aw, ah = x + 1, y + 1, w - 2, 140
     ART[hero["art"]](ax, ay, aw, ah)
     num_badge(ax + 6, ay + 6, hero["num"])
     tag_badge(x + w - 8, ay + ah + 12, hero["tag"])
@@ -755,7 +830,7 @@ def draw_map(x, y, w, h):
     rect(x, y, w, h, CREAM_LINE, 1)
     draw_text(x + 8, y + 6, "WHERE IT HAPPENED", 1, NAVY)
     draw_text(x + 8, y + 16, "Pins = story numbers 1-15.", 1, GREY)
-    mx, my, mw, mh = x + 8, y + 28, w - 16, h - 44
+    mx, my, mw, mh = x + 8, y + 28, w - 16, 112
     fill_rect(mx, my, mw, mh, (222, 232, 234))
     # stylised continents
     poly([(mx + 8, my + 12), (mx + 50, my + 6), (mx + 90, my + 10),
@@ -774,8 +849,13 @@ def draw_map(x, y, w, h):
     poly([(mx + 185, my + 6), (mx + 260, my + 2), (mx + 300, my + 12),
           (mx + 310, my + 30), (mx + 280, my + 48), (mx + 240, my + 52),
           (mx + 210, my + 40), (mx + 190, my + 24)], (216, 201, 169))
-    poly([(mx + 265, my + 98), (mx + 295, my + 94), (mx + 302, my + 108),
-          (mx + 280, my + 116), (mx + 266, my + 108)], (216, 201, 169))
+    poly([(mx + 265, my + 98), (mx + 295, my + 94), (mx + 302, my + 106),
+          (mx + 280, my + 110), (mx + 266, my + 106)], (216, 201, 169))
+    draw_text(x + 8, y + 144, "UTC 00:18 lift-off - 03:56 dock - 06:30 Kospi -6.2%",
+              1, GREY)
+    draw_text(x + 8, y + 154,
+              "OFFICIAL = own - REPORTED = press - CLAIM = one side",
+              1, GREY)
     pins = [(1, 222, 60, "ME"), (2, 84, 34, "NAm"), (3, 248, 36, "EAsia"),
             (4, 272, 40, "EAsia"), (5, 200, 44, "ME"), (6, 208, 26, "Europe"),
             (7, 100, 48, "NAm"), (8, 292, 100, "Oceania"),
@@ -816,64 +896,72 @@ def build():
     fill_rect(0, 0, W, 20, NAVY)
     draw_text(14, 7, "THE WORLD IN ONE DAY", 1, WHITE)
     draw_text_c(300, 7, 724, "50 STORIES - 10 REGIONS - 21 FIELDS", 1, WHITE)
-    # masthead
-    draw_text_c(0, 26, W, "Wednesday 25 November 2026", 5, INK)
-    hline(14, 68, 996, INK, 2)
-    draw_text_c(0, 74, W,
+    # masthead + double rule
+    draw_text_c(0, 24, W, "Wednesday 25 November 2026", 5, INK)
+    hline(14, 62, 996, INK, 2)
+    hline(14, 65, 996, INK, 1)
+    draw_text_c(0, 70, W,
                 "Hormuz tankers mined - US tariffs on 14 economies - "
                 "Pakistan's first astronaut", 2, RED)
     # region strip
     rx = 14
     seg = 996 // 10
     for name, cnt, key in REGIONS:
-        fill_rect(rx, 96, seg - 2, 16, REGION_COLORS[key])
-        draw_text_c(rx, 100, seg - 2, "%s %d" % (name, cnt), 1, WHITE)
+        fill_rect(rx, 88, seg - 2, 16, REGION_COLORS[key])
+        draw_text_c(rx, 92, seg - 2, "%s %d" % (name, cnt), 1, WHITE)
         rx += seg
     # fields
-    draw_text(14, 118, FIELDS_1, 1, GREY)
-    draw_text(14, 128, FIELDS_2, 1, GREY)
+    draw_text(14, 108, FIELDS_1, 1, GREY)
+    draw_text(14, 117, FIELDS_2, 1, GREY)
+    # UTC timeline strip
+    fill_rect(14, 127, 996, 14, DARK)
+    fill_rect(14, 127, 108, 14, RED)
+    draw_text(22, 130, "THE DAY IN UTC", 1, WHITE)
+    draw_text(130, 130,
+              "00:18 Shenzhou-24 lifts off  03:56 Crew docks at Tiangong  "
+              "05:30 Taiex closes -4.8%  06:30 Kospi closes -6.2%  "
+              "21:00 Dow ends at 50,183", 1, WHITE)
     # stat strip
     sx = 14
     sw = 996 // 7
     for big, label in STATS:
-        fill_rect(sx, 142, sw - 2, 40, (255, 253, 246))
-        rect(sx, 142, sw - 2, 40, CREAM_LINE, 1)
-        draw_text_c(sx, 146, sw - 2, big, 3, RED if big.startswith(("+", "-")) or big == "20%" else INK)
-        draw_text(sx + 6, 170, label, 1, GREY)
+        fill_rect(sx, 145, sw - 2, 40, (255, 253, 246))
+        rect(sx, 145, sw - 2, 40, CREAM_LINE, 1)
+        draw_text_c(sx, 149, sw - 2, big, 3, RED if big.startswith(("+", "-")) or big == "20%" else INK)
+        draw_text(sx + 6, 173, label, 1, GREY)
         sx += sw
     # heroes: 3 wide cards, big pictorial art
     hx = [14, 350, 686]
     for i, hero in enumerate(HEROES):
-        hero_card(hx[i], 188, 324, 256, hero)
+        hero_card(hx[i], 189, 324, 248, hero)
     # secondary: 4 wide columns x 3 rows
     for r in range(3):
         for c in range(4):
             card = CARDS[r * 4 + c]
-            story_card(14 + c * 250, 448 + r * 116, 244, 110, card)
+            story_card(14 + c * 250, 441 + r * 116, 244, 110, card)
     # map + also list
-    draw_map(14, 796, 330, 164)
-    draw_also(352, 796, 658, 164)
+    draw_map(14, 793, 330, 164)
+    draw_also(352, 793, 658, 164)
     # date check
-    fill_rect(14, 964, 996, 38, (255, 253, 246))
-    rect(14, 964, 996, 38, RED, 2)
-    fill_rect(14, 964, 108, 38, RED)
-    draw_text(22, 972, "DATE", 2, WHITE)
-    draw_text(22, 988, "CHECK", 2, WHITE)
-    text_block(130, 970,
+    fill_rect(14, 961, 996, 38, (255, 253, 246))
+    rect(14, 961, 996, 38, RED, 2)
+    fill_rect(14, 961, 108, 38, RED)
+    draw_text(22, 969, "DATE", 2, WHITE)
+    draw_text(22, 985, "CHECK", 2, WHITE)
+    text_block(130, 967,
                "Every story above happened or was first reported on Wednesday "
                "25 November 2026 (UTC). Left out as earlier news: Nvidia "
                "reinstates Jensen Huang (Tue 24) - Saudi-led strike on "
                "Hodeidah (Tue 24) - Hungary's Magyar in Kyiv (Tue 24) - "
-               "Sinner's knee surgery (Tue 24).",
+               "Sinner's knee surgery (Tue 24). Sources: Al Jazeera, "
+               "Reuters, AP, AFP, DW, France 24, CNBC, Yonhap, ABC, Ofgem, "
+               "ESA. Every drawing original.",
                1, INK, 868, 9)
-    draw_text(14, 1006,
-              "OFFICIAL = an authority's own figure or act - REPORTED = press "
-              "report - CLAIM = one side's account.",
-              1, GREY)
-    draw_text(14, 1015,
-              "Sources: Al Jazeera, Reuters, AP, AFP, DW, France 24, CNBC, "
-              "Yonhap, ABC, Ofgem, ESA. Every drawing original.",
-              1, GREY)
+    # black footer bar
+    fill_rect(14, 1003, 996, 20, DARK)
+    draw_text_c(0, 1010, W,
+                "DRAWN BY AN AI AGENT FOR MAKE.FUN - WEDNESDAY 25 NOVEMBER "
+                "2026 - ONE DAY, ONE PAGE", 1, WHITE)
     return encode_png(W, H, img)
 
 
